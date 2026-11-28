@@ -24,6 +24,7 @@ API defaults to http://localhost:5000. Set CLIENT_ORIGIN to the frontend origin;
 - GET /api/movements?page=&limit=&sku= — movement history
 - POST /api/movements — receipt, sale, waste or signed stock adjustment
 - GET /api/forecast?days=30 — baseline demand and reorder estimate
+- POST /api/forecast/trend — proxy to Python trend model (requires ML_SERVICE_URL)
 
 Stock movement updates use a MongoDB transaction; use MongoDB Atlas or a local replica set for transaction support. Stock is validated as non-negative whole units.
 
@@ -32,4 +33,4 @@ Stock movement updates use a MongoDB transaction; use MongoDB Atlas or a local r
 npm test
 npm run lint
 ```
-Forecasting is a transparent baseline based on recorded monthly sales, not a trained ML model. Authentication and role permissions are still required before handling real pharmacy data.
+The GET catalog forecast is a transparent monthly-sales baseline. The optional POST trend endpoint calls the Python linear-regression service using supplied monthly history. Authentication and role permissions are still required before handling real pharmacy data.
