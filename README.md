@@ -1,26 +1,45 @@
-# PharmaCare — AI-Based Inventory Management
+# PharmaCare — Pharmacy Inventory & Demand Planning
 
-A responsive pharmacy inventory management prototype based on the PharmaCare project synopsis.
+A responsive academic pharmacy inventory management project with a browser-based demo and a separate Node.js/Express/MongoDB API.
 
-## Prototype features
-- Overview dashboard with inventory KPIs and stock movement chart
-- Medicine catalog: add, edit, search, category/status filters, and stock adjustment
-- Batch and expiry watchlist with FEFO-oriented review
-- Low-stock and near-expiry alerts
-- 30-day demand estimates and reorder quantity suggestions
-- Fast-/slow-moving assortment insights
-- CSV inventory export
-- Browser localStorage persistence for demo edits
+## Project modules
 
-## Run locally
-Open `index.html` in a modern browser. No build tools or package installation are required.
+### Frontend demo
+Open `index.html` in a modern browser or deploy the repository root with GitHub Pages. It provides:
+- Overview KPIs, alerts, stock movement visualizations and suggested replenishment
+- Medicine catalog CRUD, search and category/status filters
+- Structured stock receipts, dispensing, waste and signed adjustments
+- Stock movement ledger with CSV export
+- Batch/expiry watchlist and FEFO-oriented review
+- Demand/reorder estimates and fast-/slow-moving insights
+- Inventory CSV and full JSON backup/restore
+- Browser-local persistence
 
-## Publish with GitHub Pages
-1. Open this repository on GitHub.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select branch **main** and folder **/(root)**, then Save.
-5. Wait for the Pages deployment. The site will be published at the GitHub Pages URL shown in Settings.
+### Backend API
+See [backend/README.md](backend/README.md). The API includes inventory CRUD/archive, paginated movement history, transaction-based stock changes, health status and a transparent demand forecast endpoint.
 
-## Important demo limitations
-This is a frontend-only academic prototype. It uses sample inventory data, transparent heuristic demand estimates, and browser-local storage. It is not connected to a live pharmacy database or a trained AI/ML model. For production, integrate the proposed React/Node.js/Express/MongoDB backend and a Python forecasting service, with authentication, audit logs, and validated pharmacy workflows. Do not use demo forecasts as clinical or guaranteed purchasing advice.
+## Run the API locally
+1. Install Node.js 20+ and MongoDB (Atlas or a local replica set).
+2. In a terminal:
+   ```bash
+   cd backend
+   cp .env.example .env
+   ```
+3. Set `MONGODB_URI` in `.env`, then:
+   ```bash
+   npm install
+   npm run dev
+   ```
+4. Health endpoint: `http://localhost:5000/api/health`.
+
+The static Pages demo currently uses browser localStorage; it is not automatically connected to the API. Configure `CLIENT_ORIGIN` for your local frontend origin before making browser API requests.
+
+## GitHub Pages
+Repository Settings → Pages → Deploy from a branch → `main` → `/(root)`. The expected site is [PharmaCare on GitHub Pages](https://aryanjaiswal1611.github.io/PRARMACARE/).
+
+## Academic/demo limitations and production checklist
+- Forecasts are baseline calculations from monthly sales, not a trained ML model.
+- The demo inventory and its movement ledger are local to one browser.
+- The API is a development foundation: add user authentication, pharmacy/tenant authorization, audit and backup policies, and deployment secrets before exposing it publicly.
+- Use MongoDB Atlas or a replica-set deployment for transactional stock movements.
+- Verify product/batch expiry and all purchasing decisions with a qualified pharmacy operator. This prototype is not clinical guidance.
