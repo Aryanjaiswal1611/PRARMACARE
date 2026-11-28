@@ -1,4 +1,5 @@
 const express=require("express");
+const mongoose=require("mongoose");
 const Medicine=require("../models/Medicine");
 const StockMovement=require("../models/StockMovement");
 const router=express.Router();
@@ -29,12 +30,19 @@ router.post("/",async(req,res,next)=>{try{
  if(item.stock>0)await StockMovement.create({medicine:item._id,medicineName:item.name,sku:item.sku,type:"opening",quantity:item.stock,stockAfter:item.stock,note:"Opening inventory"});
  res.status(201).json(item);
 }catch(e){next(e)}});
-router.patch("/:id",async(req,res,next)=>{try{
+router.patch("/:id",async(req,res,next)=>{const session=await mongoose.startSession();try{
  const error=validate(req.body,true);if(error)return res.status(400).json({error});
  const allowed=["name","sku","category","stock","min","cost","sales","batch","expiry"],update=Object.fromEntries(Object.entries(req.body).filter(([k])=>allowed.includes(k)));
  if(update.sku)update.sku=String(update.sku).trim().toUpperCase();
- const item=await Medicine.findOneAndUpdate({_id:req.params.id,active:true},update,{new:true,runValidators:true});
+ let item;
+ await session.withTransaction(async()=>{
+  const before=await Medicine.findOne({_id:req.params.id,active:true}).session(session);
+  if(!before)return;
+  const oldStock=before.stock;
+  item=await Medicine.findOneAndUpdate({_id:req.params.id,active:true},update,{new:true,runValidators:true,session});
+  if(item&&update.stock!==undefined&&Number(update.stock)!==oldStock)await StockMovement.create([{medicine:item._id,medicineName:item.name,sku:item.sku,type:"adjustment",quantity:item.stock-oldStock,stockAfter:item.stock,note:"Stock updated through medicine edit/API sync"}],{session});
+ });
  if(!item)return res.status(404).json({error:"Medicine not found"});res.json(item);
-}catch(e){next(e)}});
+}catch(e){next(e)}finally{await session.endSession()}});
 router.delete("/:id",async(req,res,next)=>{try{const item=await Medicine.findOneAndUpdate({_id:req.params.id,active:true},{active:false},{new:true});if(!item)return res.status(404).json({error:"Medicine not found"});res.json({message:"Medicine archived",id:item._id})}catch(e){next(e)}});
 module.exports=router;
