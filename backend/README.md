@@ -34,3 +34,4 @@ npm test
 npm run lint
 ```
 The GET catalog forecast is a transparent monthly-sales baseline. The optional POST trend endpoint calls the Python linear-regression service using supplied monthly history. Authentication and role permissions are still required before handling real pharmacy data.
+\n## Docker\nFrom the repository root, run `docker compose up --build`. The compose file starts MongoDB as a single-node replica set, the Node API, the Python forecasting service, and the static web app. See the root README for local URLs and teardown instructions.\n
