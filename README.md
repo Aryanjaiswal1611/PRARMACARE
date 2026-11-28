@@ -34,6 +34,19 @@ See [backend/README.md](backend/README.md). The API includes inventory CRUD/arch
 
 The static Pages demo currently uses browser localStorage; it is not automatically connected to the API. Configure `CLIENT_ORIGIN` for your local frontend origin before making browser API requests.
 
+### Python trend forecasting service
+The optional [ML service](ml-service/README.md) fits a simple linear regression to at least 3 monthly sales values and returns a demand/reorder estimate with a rough confidence indicator. It is accessible from the dashboard's **Trend-based ML forecast** panel when both backend services are running.
+
+Start it separately:
+```bash
+cd ml-service
+python -m venv .venv
+# activate the virtual environment
+pip install -r requirements.txt
+uvicorn app:app --reload --port 8001
+```
+Then start the Node API with `ML_SERVICE_URL=http://127.0.0.1:8001` in `backend/.env`. This is a trend baseline for academic demonstration, not a trained clinical or production-grade forecasting system.
+
 ## GitHub Pages
 Repository Settings → Pages → Deploy from a branch → `main` → `/(root)`. The expected site is [PharmaCare on GitHub Pages](https://aryanjaiswal1611.github.io/PRARMACARE/).
 
