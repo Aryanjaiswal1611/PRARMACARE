@@ -47,6 +47,15 @@ uvicorn app:app --reload --port 8001
 ```
 Then start the Node API with `ML_SERVICE_URL=http://127.0.0.1:8001` in `backend/.env`. This is a trend baseline for academic demonstration, not a trained clinical or production-grade forecasting system.
 
+## Run the complete local stack with Docker
+If Docker Desktop is installed, run from the repository root:
+```bash
+docker compose up --build
+```
+Then open the web app at http://localhost:8080 and API health at http://localhost:5000/api/health. The compose setup starts MongoDB as a single-node replica set (needed for stock transactions), the Node API, and the Python forecast service. In the dashboard, open **Settings → Backend API connection** and test the API; its default local address is http://localhost:5000.
+
+Stop the stack with `docker compose down`. To also delete the demo database volume, use `docker compose down -v` (this permanently removes saved MongoDB data).
+
 ## GitHub Pages
 Repository Settings → Pages → Deploy from a branch → `main` → `/(root)`. The expected site is [PharmaCare on GitHub Pages](https://aryanjaiswal1611.github.io/PRARMACARE/).
 
