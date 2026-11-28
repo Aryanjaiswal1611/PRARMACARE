@@ -26,6 +26,18 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run lint
+  test-ml-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s . -p "test_*.py"
   check-frontend:
     runs-on: ubuntu-latest
     steps:
