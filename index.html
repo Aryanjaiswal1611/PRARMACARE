@@ -139,8 +139,8 @@ document.getElementById("resetData").onclick=()=>{if(confirm("Reset all local ch
 meds=meds.map((m,i)=>({...m,id:m.id||"med-"+i}));
 const apiInput=document.getElementById("apiBaseUrl"),apiStatus=document.getElementById("apiStatus");
 apiInput.value=localStorage.getItem("pharmacare_api_url")||"http://localhost:5000";
-apiInput.addEventListener("change",()=>{const v=apiInput.value.trim().replace(/\\/+$/,"");localStorage.setItem("pharmacare_api_url",v);apiInput.value=v});
-function apiUrl(path){return (localStorage.getItem("pharmacare_api_url")||"http://localhost:5000").replace(/\\/+$/,"")+path}
+apiInput.addEventListener("change",()=>{const v=apiInput.value.trim().replace(/\/+$/,"");localStorage.setItem("pharmacare_api_url",v);apiInput.value=v});
+function apiUrl(path){return (localStorage.getItem("pharmacare_api_url")||"http://localhost:5000").replace(/\/+$/,"")+path}
 async function apiRequest(path,options={}){const response=await fetch(apiUrl(path),{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});let data={};try{data=await response.json()}catch(e){}if(!response.ok)throw Error(data.error||("HTTP "+response.status));return data}
 function apiPayload(m){return{name:m.name,sku:m.sku,category:m.category,stock:Number(m.stock),min:Number(m.min),cost:Number(m.cost),sales:Number(m.sales),batch:m.batch||"",expiry:m.expiry}}
 document.getElementById("apiTestBtn").onclick=async()=>{apiStatus.textContent="Checking API…";try{const h=await apiRequest("/api/health");apiStatus.textContent="Connected · "+h.service+" · database "+h.database;toast("API connection successful")}catch(e){apiStatus.textContent="Connection failed · "+e.message;toast("Could not reach API")}};
